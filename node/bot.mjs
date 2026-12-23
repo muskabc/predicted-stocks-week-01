@@ -222,7 +222,10 @@ async function cycle() {
     const want = w * scale * equity;
     const have = (after[sym]?.qty || 0) * priceOf[sym];
     if (want - have > MIN_TRADE_USD) {
-      await send(sym, 'buy', (want - have) / priceOf[sym], priceOf[sym], firstBuild ? 'initial_build' : 'rebalance_add');
+      // Cap any single order at 12% of equity: a stale quote or a bad print
+      // can then only mis-size one slice, and the next slot tops it up.
+      const orderUsd = Math.min(want - have, equity * 0.12);
+      await send(sym, 'buy', orderUsd / priceOf[sym], priceOf[sym], firstBuild ? 'initial_build' : 'rebalance_add');
     }
   }
   state.lastRebalanceSlot = slot; save();
