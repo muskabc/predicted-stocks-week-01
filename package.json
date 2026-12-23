@@ -1,0 +1,1 @@
+{"name":"steady-week-equity","private":true,"scripts":{"bind":"node node/bind.mjs","bot":"node node/bot.mjs"},"type":"module","version":"1.0.0"}
